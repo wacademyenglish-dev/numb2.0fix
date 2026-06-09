@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFFY: Numb - Linkin Park</title>
+    <!-- Fonts: Nu-Metal / Tech / Modern -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Outfit:wght@300;400;600;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        numb: {
+                            cyan: '#00E5FF',     /* Electric Cyan */
+                            dark: '#050505',     /* Void Black */
+                            panel: '#0a0a0a',    /* Dark Panel */
+                            border: '#1a1a1a',   /* Sharp Border */
+                            ash: '#2d2d2d',      /* Ash Grey */
+                            red: '#ff003c'       /* Error Red */
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                        mono: ['"Space Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Base & Resets */
+        body { background-color: #050505; color: #fdfdfd; overflow: hidden; font-family: 'Outfit', sans-serif; user-select: none; }
+        .allow-select { user-select: text; }
+
+        /* CRT Glitch Background */
+        .ambient-bg { 
+            position: fixed; inset: 0; pointer-events: none; z-index: 0; 
+            background: linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: pulseBg 8s infinite alternate ease-in-out;
+        }
+        .crt-scanlines {
+            position: fixed; inset: 0; pointer-events: none; z-index: 50;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            opacity: 0.15;
+        }
+        @keyframes pulseBg { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* Record Player Animations */
+        .vinyl-spin { animation: spin 4s linear infinite; }
+        .vinyl-paused { animation-play-state: paused; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Slide Navigation */
+        .slide { display: none; opacity: 0; width: 100%; min-height: 100%; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .slide.active { display: flex; animation: slideGlitchIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .slide::before, .slide::after { content: ''; margin: auto; }
+        .slide > * { flex-shrink: 0; max-width: 100%; z-index: 20; }
+        
+        @keyframes slideGlitchIn { 
+            0% { opacity: 0; transform: scale(0.98) translateY(10px); filter: contrast(2); } 
+            50% { filter: contrast(1.5) hue-rotate(90deg); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: contrast(1) hue-rotate(0deg); } 
+        }
+
+        /* Shattered Glass Panels */
+        .glass-panel { 
+            background: rgba(10, 10, 10, 0.85); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(0, 229, 255, 0.15); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.9), inset 0 0 20px rgba(0, 229, 255, 0.05); 
+            border-radius: 4px; 
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-panel::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent 48%, rgba(0, 229, 255, 0.05) 50%, transparent 52%);
+            pointer-events: none;
+        }
+        
+        .chunky-btn { background: #050505; border: 1px solid #1a1a1a; transition: all 0.2s; color: #fff;}
+        .chunky-btn:active { transform: translateY(2px); }
+        .chunky-btn:hover:not(:disabled) { border-color: #00E5FF; box-shadow: 0 0 15px rgba(0,229,255,0.3); color: #00E5FF; }
+        
+        .mcq-btn { transition: all 0.2s; border-left: 4px solid transparent; background: #0f0f0f; cursor: pointer; border-radius: 4px;}
+        .mcq-btn:hover { border-color: #00E5FF; background: #151515; transform: translateX(5px); box-shadow: inset 2px 0 10px rgba(0,229,255,0.1); }
+
+        .lyric-highlight { color: #00E5FF; font-weight: 900; cursor: pointer; border-bottom: 2px solid #00E5FF; transition: all 0.2s; padding: 0 4px; background: rgba(0,229,255,0.05); }
+        .lyric-highlight:hover { background: rgba(0, 229, 255, 0.2); text-shadow: 0 0 15px rgba(0, 229, 255, 1); color: #fff; border-color: #fff;}
+
+        /* Nu-Metal Symbols (Vocab Rows) */
+        .vocab-row { background: #0a0a0a; border: 1px solid #1a1a1a; border-left: 4px solid #00E5FF; padding: 12px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: all 0.3s; border-radius: 4px;}
+        .vocab-row:hover { transform: translateX(5px); background: #111; border-color: #00E5FF; box-shadow: 0 0 15px rgba(0,229,255,0.15); }
+        .vocab-icon { font-size: 1.5rem; width: 35px; text-align: center; filter: drop-shadow(0 0 5px rgba(0,229,255,0.5));}
+        .vocab-text { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.25rem; text-transform: uppercase; letter-spacing: 2px;}
+        .vocab-status { margin-left: auto; color: #444; font-family: 'Space Mono', monospace; font-size: 0.75rem; font-weight: bold; }
+        .vocab-row.revealed .vocab-status { color: #00E5FF; text-shadow: 0 0 5px rgba(0,229,255,0.5); }
+
+        /* The Consequence Switcher (Grammar Tuner) */
+        .toggle-switch { width: 120px; height: 44px; background: #000; position: relative; cursor: pointer; border: 2px solid #1a1a1a; box-shadow: inset 0 2px 10px rgba(0,0,0,0.9); border-radius: 22px;}
+        .toggle-knob { width: 36px; height: 36px; background: #2d2d2d; border-radius: 50%; position: absolute; left: 2px; top: 2px; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); display: flex; align-items: center; justify-content: center; }
+        .toggle-switch.active { border-color: #00E5FF; }
+        .toggle-switch.active .toggle-knob { transform: translateX(76px); background: #00E5FF; box-shadow: 0 0 15px rgba(0,229,255,0.8); }
+
+        /* Drop the Beat (Sentence Builder) */
+        .tape-blank { display: inline-block; min-width: 60px; height: 35px; border-bottom: 2px dashed #444; margin: 0 6px; vertical-align: middle; text-align: center; font-family: 'Space Mono', monospace; font-weight: bold; color: #444; cursor: pointer; transition: 0.3s; }
+        .tape-blank:hover { border-color: #ff003c; color: #ff003c; }
+        .tape-blank.filled { border-bottom: 2px solid #00E5FF; color: #00E5FF; text-shadow: 0 0 10px rgba(0,229,255,0.5); }
+        .tape-blank.filled:hover { border-color: #ff003c; color: #ff003c; text-shadow: none; }
+        .tape-piece { background: #0a0a0a; color: #fff; padding: 8px 18px; border: 1px solid #1a1a1a; cursor: pointer; transition: all 0.2s; font-weight: 800; text-transform: uppercase; font-size: 1rem; border-radius: 4px; box-shadow: 2px 2px 0px #000;}
+        .tape-piece:hover { background: #00E5FF; color: #000; border-color: #00E5FF; transform: translateY(-2px); box-shadow: 0 0 15px rgba(0,229,255,0.4); }
+        .tape-piece.used { opacity: 0; pointer-events: none; transform: scale(0.8); }
+
+        /* Tribute Card */
+        .tribute-card { background: linear-gradient(135deg, #0a0a0a 0%, #000 100%); border: 1px solid #1a1a1a; position: relative; overflow: hidden; transition: all 1s ease; border-radius: 8px;}
+        .tribute-card.illuminated { border-color: #00E5FF; box-shadow: 0 0 40px rgba(0,229,255,0.2), inset 0 0 30px rgba(0,229,255,0.1); }
+        .tribute-spotlight { position: absolute; top: -50%; left: 50%; transform: translateX(-50%); width: 200%; height: 200%; background: radial-gradient(circle at 50% 0%, rgba(0,229,255,0.15) 0%, transparent 60%); opacity: 0; transition: opacity 1.5s ease; pointer-events: none; }
+        .tribute-card.illuminated .tribute-spotlight { opacity: 1; }
+
+        /* Animations */
+        .shake { animation: shake 0.4s both; border-color: #ff003c !important; color: #ff003c !important; box-shadow: 0 0 15px rgba(255,0,60,0.3) !important;}
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+
+        .confetti { position: absolute; width: 6px; height: 6px; opacity: 0; z-index: 10000; pointer-events: none; border-radius: 1px; box-shadow: 0 0 8px currentColor; }
+        @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        
+        /* Compact Typography */
+        h1.compact-title { font-size: 2.25rem; line-height: 1.1; margin-bottom: 0.75rem; letter-spacing: -0.02em;}
+        @media (min-width: 768px) { h1.compact-title { font-size: 3.5rem; margin-bottom: 1rem; } }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen relative">
+
+    <div class="ambient-bg"></div>
+    <div class="crt-scanlines"></div>
+
+    <!-- ================= MAIN PANEL ================= -->
+    <main class="flex-1 flex flex-col relative z-10 w-full max-w-[1400px] mx-auto p-2 lg:p-4 pb-[100px]">
+        <div class="flex-1 bg-[#0a0a0a]/90 border-2 border-numb-border overflow-y-auto hide-scroll flex flex-col allow-select shadow-[0_10px_40px_rgba(0,0,0,0.9)] relative rounded-lg" id="slides-container">
+            
+            <!-- WATERMARK -->
+            <div class="absolute bottom-4 right-6 z-0 text-white/5 font-black font-display text-4xl md:text-6xl tracking-widest pointer-events-none uppercase">
+                WOLFFY A2/B1
+            </div>
+
+            <!-- SLIDE 01: INTRO -->
+            <section class="slide active">
+                <div class="flex justify-between items-start mb-6 w-full max-w-4xl mx-auto z-20">
+                    <div class="text-center w-full">
+                        <div class="bg-numb-cyan/10 text-numb-cyan border border-numb-cyan/30 font-mono font-bold px-3 py-1 inline-block mb-4 text-xs uppercase tracking-widest rounded shadow-[0_0_10px_rgba(0,229,255,0.2)]">Masterclass • Vol. B1</div>
+                        <h1 class="text-6xl md:text-8xl font-black font-display leading-none text-white tracking-tighter mb-2 uppercase">NUMB</h1>
+                        <p class="text-lg md:text-xl text-gray-400 font-bold tracking-widest uppercase font-mono">Linkin Park</p>
+                    </div>
+                </div>
+                
+                <div class="border-y border-white/10 py-5 my-4 w-full max-w-3xl mx-auto z-20 glass-panel p-6 text-center">
+                    <p class="font-mono text-sm md:text-base text-gray-300 font-medium mb-3">> LEVEL_ <span class="text-white font-bold">A2 / B1 (Pre-Intermediate)</span></p>
+                    <p class="font-mono text-sm md:text-base text-gray-300 font-medium mb-3">> GRAMMAR_ <span class="text-numb-cyan font-bold text-shadow">Present Perfect vs Simple Past</span></p>
+                    <p class="font-mono text-sm md:text-base text-gray-300 font-medium">> THEME_ <span class="text-white font-bold">Expectations & Pressure 🛑</span></p>
+                </div>
+
+                <div class="bg-[#050505] p-4 rounded border border-[#1a1a1a] w-full max-w-3xl mx-auto text-center z-20 mt-4 shadow-inner">
+                    <p class="text-numb-cyan font-bold text-xs mb-1 uppercase tracking-widest font-mono">System Instructions:</p>
+                    <p class="text-sm text-gray-400">Navigate using the bottom amp console. <strong class="text-white">Double-click</strong> any English word to trigger the Smart Dict!</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 02: COVER ART -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-xs mb-3 z-20 text-center font-mono">Track 02 • The Record</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase tracking-wide">Meteora (2003)</h1>
+                <div class="w-full max-w-sm rounded-lg overflow-hidden shadow-[0_0_30px_rgba(0,229,255,0.1)] border border-[#333] bg-black flex items-center justify-center z-20 mx-auto transition-transform duration-500 hover:scale-105 aspect-square">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/0/0c/Linkin_Park_Meteora_Album_Cover.jpg" alt="Meteora Cover" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+                </div>
+            </section>
+
+            <!-- SLIDE 03: CANVA-STYLE TRIBUTE -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 03 • Legacy</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">The Voice</h1>
+                <p class="text-sm text-gray-400 mb-6 text-center z-20">Click the microphone to illuminate the tribute.</p>
+
+                <div id="tribute-box" class="tribute-card rounded-2xl w-full max-w-3xl mx-auto z-20 p-8 md:p-12 text-center min-h-[300px] flex flex-col items-center justify-center cursor-pointer" onclick="revealTribute()">
+                    <div class="tribute-spotlight"></div>
+                    
+                    <div id="tribute-mic" class="text-5xl md:text-7xl transition-transform duration-500 hover:scale-110 z-10 text-gray-600">🎤</div>
+                    
+                    <div id="tribute-text" class="opacity-0 transition-opacity duration-1000 z-10 absolute inset-0 flex flex-col items-center justify-center p-8">
+                        <h3 class="text-2xl md:text-4xl font-black font-display text-white mb-4 uppercase tracking-widest">Chester Bennington</h3>
+                        <p class="text-sm md:text-base text-gray-300 leading-relaxed mb-6 font-sans max-w-xl">He mixed angelic melodies with powerful screams. He didn't just sing; he screamed the pain that millions of teenagers couldn't express.</p>
+                        <p class="text-numb-cyan font-bold font-mono text-xs tracking-widest uppercase">Thank you, Chester. (1976 - 2017)</p>
+                    </div>
+                </div>
+
+                <div id="tribute-followup" class="hidden mt-6 p-5 border-l-4 border-numb-cyan bg-[#111] rounded w-full max-w-3xl mx-auto z-20 shadow-[0_0_15px_rgba(0,229,255,0.1)] text-center">
+                    <p class="text-numb-cyan text-[10px] mb-2 uppercase tracking-widest font-bold font-mono">Speaking Starter</p>
+                    <p class="text-white text-base md:text-lg font-bold">"Which singer or band helps you when you are feeling sad or stressed?"</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 04: VIBE CHECK -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 04 • Warm Up</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">The Pressure Room</h1>
+                <p class="text-base md:text-lg font-bold text-white mb-8 text-center z-20">Do you feel pressure to be what other people <span class="text-numb-cyan border-b-2 border-numb-cyan pb-1">expect</span> you to be?</p>
+                
+                <div class="space-y-3 w-full max-w-3xl mx-auto options-group z-20" data-correct="any">
+                    <button class="w-full text-left glass-panel p-5 rounded text-sm md:text-base font-bold hover:border-numb-cyan mcq-btn flex items-center gap-5" onclick="selectMCQ(this, 'correct', 'hub-track3')">
+                        <div class="w-8 h-8 bg-[#050505] rounded border border-[#1a1a1a] flex items-center justify-center text-sm shrink-0 font-mono text-numb-cyan">01</div> Yes, all the time. It is exhausting.
+                    </button>
+                    <button class="w-full text-left glass-panel p-5 rounded text-sm md:text-base font-bold hover:border-numb-cyan mcq-btn flex items-center gap-5" onclick="selectMCQ(this, 'correct', 'hub-track3')">
+                        <div class="w-8 h-8 bg-[#050505] rounded border border-[#1a1a1a] flex items-center justify-center text-sm shrink-0 font-mono text-numb-cyan">02</div> Sometimes, mostly from family or work.
+                    </button>
+                    <button class="w-full text-left glass-panel p-5 rounded text-sm md:text-base font-bold hover:border-numb-cyan mcq-btn flex items-center gap-5" onclick="selectMCQ(this, 'correct', 'hub-track3')">
+                        <div class="w-8 h-8 bg-[#050505] rounded border border-[#1a1a1a] flex items-center justify-center text-sm shrink-0 font-mono text-numb-cyan">03</div> No, I just do what I want.
+                    </button>
+                </div>
+                <div class="hidden mt-6 p-5 border-l-4 border-numb-cyan bg-numb-cyan/10 rounded w-full max-w-3xl mx-auto z-20 shadow-[0_0_15px_rgba(0,229,255,0.1)]" id="hub-track3">
+                    <p class="text-numb-cyan text-[10px] mb-2 uppercase tracking-widest font-bold font-mono">System Prompt</p>
+                    <p class="text-white text-base md:text-lg font-bold">"Who puts the most pressure on young people today?"</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 05: METAPHOR DECODER (VOCABULARY) -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 05 • Vocabulary</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Metaphor Decoder</h1>
+                <p class="text-sm text-gray-400 mb-6 z-20 text-center">Click the rows to decode the Nu-Metal vocabulary.</p>
+                
+                <div class="flex flex-col gap-3 w-full max-w-3xl mx-auto z-20">
+                    <div class="vocab-row" onclick="revealVocab(this, 'Numb', 'Unable to feel any emotion or sensation.', 'Have you ever felt emotionally numb?', 1)">
+                        <div class="vocab-icon">🧊</div>
+                        <div class="vocab-text text-white">Encrypted_01</div>
+                        <div class="vocab-status">[DECODE]</div>
+                    </div>
+                    <div class="vocab-row" onclick="revealVocab(this, 'Smothering', 'Suffocating; giving someone too much pressure.', 'What feels smothering in your life?', 1)">
+                        <div class="vocab-icon">😶‍🌫️</div>
+                        <div class="vocab-text text-white">Encrypted_02</div>
+                        <div class="vocab-status">[DECODE]</div>
+                    </div>
+                    <div class="vocab-row" onclick="revealVocab(this, 'Undertow', 'A hidden water current pulling you down.', 'What pulls teenagers down today?', 1)">
+                        <div class="vocab-icon">🌊</div>
+                        <div class="vocab-text text-white">Encrypted_03</div>
+                        <div class="vocab-status">[DECODE]</div>
+                    </div>
+                    <div class="vocab-row" onclick="revealVocab(this, 'Aware', 'Knowing or realizing something.', 'Are you aware of your own flaws?', 1)">
+                        <div class="vocab-icon">👁️</div>
+                        <div class="vocab-text text-white">Encrypted_04</div>
+                        <div class="vocab-status">[DECODE]</div>
+                    </div>
+                </div>
+
+                <div id="vocab-info-1" class="hidden mt-6 p-5 glass-panel w-full max-w-3xl mx-auto text-left z-20 border-l-4 border-numb-cyan">
+                    <h3 id="v-title-1" class="text-2xl font-black font-display text-numb-cyan mb-2 uppercase">Word</h3>
+                    <p id="v-def-1" class="text-white text-base mb-3 font-sans">Definition</p>
+                    <p class="text-gray-400 text-sm font-bold font-mono">> <span id="v-q-1" class="text-white">Question</span></p>
+                </div>
+            </section>
+
+            <!-- SLIDE 06: PRE-LISTENING -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 06 • System Check</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">The Broadcast</h1>
+                <div class="glass-panel p-8 md:p-12 rounded text-center max-w-3xl w-full relative z-20 border-t-2 border-numb-cyan shadow-[0_0_20px_rgba(0,229,255,0.1)]">
+                    <p class="text-lg md:text-xl font-bold leading-relaxed text-white mb-6">The video shows a girl who loves to draw, but her mother hates it.</p>
+                    <p class="text-base text-numb-cyan font-mono bg-[#050505] p-4 rounded border border-[#1a1a1a] inline-block">Pay attention: How does the girl feel at school vs. in her room?</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 07: THE VIDEO -->
+            <section class="slide h-full w-full">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 07 • Playing</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Official Video</h1>
+                <div class="w-full max-w-4xl mx-auto rounded-lg overflow-hidden border border-[#1a1a1a] bg-black shadow-[0_0_30px_rgba(0,229,255,0.15)] relative aspect-video z-20">
+                    <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/kXYiU_JCYtU?start=45&rel=0" frameborder="0" allowfullscreen></iframe>
+                </div>
+            </section>
+
+            <!-- SLIDE 08: LISTENING CHECK -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 08 • Quiz</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Listening Check</h1>
+                <p class="text-base md:text-lg font-bold text-white mb-6 text-center z-20">What is the singer tired of doing?</p>
+                
+                <div class="flex flex-col md:flex-row justify-center gap-4 z-20 w-full max-w-3xl mx-auto options-group">
+                    <button class="w-full md:w-1/2 glass-panel p-6 rounded text-base md:text-lg font-bold hover:border-numb-cyan transition-colors mcq-btn" onclick="selectMCQ(this, 'wrong')">
+                        A) Singing in a rock band.
+                    </button>
+                    <button class="w-full md:w-1/2 glass-panel p-6 rounded text-base md:text-lg font-bold hover:border-numb-cyan transition-colors mcq-btn" onclick="selectMCQ(this, 'correct', 'listen-hub')">
+                        B) Being what you want me to be.
+                    </button>
+                </div>
+                <div id="listen-hub" class="hidden mt-8 p-5 border-l-4 border-numb-cyan bg-numb-cyan/10 font-bold text-white w-full max-w-3xl mx-auto text-center text-sm md:text-base z-20 rounded shadow-[0_0_15px_rgba(0,229,255,0.1)]">
+                    > Correct! "I'm tired of being what you want me to be."
+                </div>
+            </section>
+
+            <!-- SLIDE 09: LYRICS 1 -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 09 • Reading</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Shattered Verses</h1>
+                <p class="text-xs text-gray-400 mb-6 z-20 text-center font-mono">Click the <span class="text-numb-cyan font-bold">cyan words</span> for Insights!</p>
+                
+                <div class="w-full max-w-3xl mx-auto flex-1 glass-panel rounded-lg p-6 md:p-8 overflow-y-auto text-center z-20 flex flex-col justify-center border-l-4 border-l-numb-cyan">
+                    <div class="space-y-4 text-lg md:text-2xl font-black font-display text-white leading-tight uppercase tracking-wide">
+                        <p>I don't know what you're <span class="lyric-highlight" onclick="openLyricInsight('expecting')">expecting</span> of me</p>
+                        <p>Put under the pressure of walking in your shoes</p>
+                        <p>Caught in the <span class="lyric-highlight" onclick="openLyricInsight('undertow')">undertow</span></p>
+                        <p>Every step that I take is another mistake to you</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: LYRICS 2 -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 10 • Reading</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">The Anthem</h1>
+                <div class="w-full max-w-3xl mx-auto flex-1 glass-panel rounded-lg p-6 md:p-8 overflow-y-auto text-center z-20 flex flex-col justify-center border-l-4 border-l-numb-cyan">
+                    <div class="space-y-4 text-xl md:text-3xl font-black font-display text-white leading-tight uppercase tracking-wide">
+                        <p><span class="lyric-highlight" onclick="openLyricInsight('ive')">I've</span> become so <span class="lyric-highlight" onclick="openLyricInsight('numb')">numb</span>, I can't feel you there</p>
+                        <p>Become so tired, so much more <span class="lyric-highlight" onclick="openLyricInsight('aware')">aware</span></p>
+                        <p>All I want to do</p>
+                        <p>Is be more like me and be less like you</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: GRAMMAR INTRO (BRIDGE VS DOOR) -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 11 • Grammar</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Past vs Perfect</h1>
+                <p class="text-sm md:text-base text-gray-300 mb-6 text-center z-20">Understand the Present Perfect without translating.</p>
+                
+                <div class="flex flex-col md:flex-row gap-6 w-full max-w-4xl mx-auto z-20">
+                    <div class="glass-panel p-8 rounded flex-1 text-center border-t-2 border-gray-600">
+                        <div class="text-4xl mb-4">🚪</div>
+                        <p class="text-xl font-black text-white font-display uppercase mb-1">Simple Past</p>
+                        <p class="text-xs text-gray-400 font-mono uppercase mb-6 tracking-widest border border-gray-700 inline-block px-2 py-1 rounded">The Closed Door</p>
+                        <p class="text-lg font-bold text-white mb-2 bg-[#050505] py-2 rounded">"I became numb."</p>
+                        <p class="text-sm text-gray-400 leading-relaxed">It happened in the past. It is finished. No connection to right now.</p>
+                    </div>
+                    <div class="glass-panel p-8 rounded flex-1 text-center border-t-2 border-numb-cyan shadow-[0_0_20px_rgba(0,229,255,0.1)]">
+                        <div class="text-4xl mb-4 drop-shadow-[0_0_10px_rgba(0,229,255,0.8)]">🌉</div>
+                        <p class="text-xl font-black text-numb-cyan font-display uppercase mb-1">Present Perfect</p>
+                        <p class="text-xs text-numb-cyan font-mono uppercase mb-6 tracking-widest border border-numb-cyan inline-block px-2 py-1 rounded bg-numb-cyan/10">The Bridge</p>
+                        <p class="text-lg font-bold text-white mb-2 bg-[#050505] py-2 rounded border border-numb-cyan/30">"I've become numb."</p>
+                        <p class="text-sm text-gray-300 leading-relaxed">It started in the past, but the <strong class="text-numb-cyan font-black">RESULT</strong> is happening right NOW.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12: GRAMMAR SWITCHER -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 12 • Interactive</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">The Result Switch</h1>
+                <p class="text-sm text-gray-400 mb-8 text-center z-20">Use the switch to open the door or build the bridge.</p>
+                
+                <div class="glass-panel p-8 md:p-10 rounded w-full max-w-3xl mx-auto z-20 flex flex-col items-center shadow-2xl">
+                    
+                    <!-- Display Screen -->
+                    <div class="bg-[#050505] border border-[#1a1a1a] w-full rounded h-36 md:h-48 mb-8 flex flex-col items-center justify-center relative overflow-hidden shadow-inner">
+                        
+                        <!-- Past Text -->
+                        <div id="text-reality" class="absolute inset-0 flex flex-col items-center justify-center transition-all duration-500 px-6 text-center">
+                            <p class="text-2xl md:text-4xl font-bold text-gray-400 font-display">I <span class="text-white border-b-2 border-gray-600">broke</span> my arm in 2010.</p>
+                            <span class="text-[10px] md:text-xs text-gray-500 mt-4 font-mono uppercase tracking-widest">(Just a story. My arm is fine now.)</span>
+                        </div>
+
+                        <!-- Perfect Text -->
+                        <div id="text-imagination" class="absolute inset-0 flex flex-col items-center justify-center transition-all duration-500 opacity-0 scale-90 pointer-events-none px-6 text-center">
+                            <p class="text-3xl md:text-5xl font-black text-white font-display">I <span class="text-numb-cyan border-b-4 border-numb-cyan">have broken</span> my arm!</p>
+                            <span class="text-[10px] md:text-xs text-numb-cyan mt-4 font-mono font-bold uppercase tracking-widest bg-numb-cyan/10 px-3 py-1 border border-numb-cyan/30 rounded">(Result: I am in pain right NOW! Help!)</span>
+                        </div>
+                    </div>
+
+                    <!-- Fader -->
+                    <div class="w-full flex items-center justify-center gap-6 font-bold text-gray-500 font-mono text-sm uppercase">
+                        <span>Memory</span>
+                        <div id="mixer-track" class="toggle-switch" onclick="toggleMachine()">
+                            <div id="machine-knob" class="toggle-knob"></div>
+                        </div>
+                        <span class="text-numb-cyan">Current Problem</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 13: THE PARTICIPLE GRID -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 13 • Grammar Core</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">The V3 Matrix</h1>
+                <p class="text-sm md:text-base text-gray-300 mb-6 text-center z-20">Present Perfect requires: <strong class="text-numb-cyan">HAVE/HAS + V3 (Past Participle)</strong>.</p>
+                
+                <div class="glass-panel p-6 md:p-8 rounded w-full max-w-4xl mx-auto z-20 overflow-x-auto shadow-[0_0_20px_rgba(0,229,255,0.1)] border-t-2 border-numb-cyan">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b-2 border-[#333] text-gray-400 font-mono text-sm tracking-widest uppercase">
+                                <th class="py-3 px-4">V1 (Base)</th>
+                                <th class="py-3 px-4">V2 (Simple Past)</th>
+                                <th class="py-3 px-4 text-numb-cyan">V3 (Past Participle)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-white font-bold font-sans text-lg">
+                            <tr class="border-b border-[#1a1a1a] hover:bg-[#111] transition-colors">
+                                <td class="py-3 px-4">Become</td>
+                                <td class="py-3 px-4">Became</td>
+                                <td class="py-3 px-4 text-numb-cyan">Become <span class="text-xs text-gray-500 font-mono ml-2">(Tricky!)</span></td>
+                            </tr>
+                            <tr class="border-b border-[#1a1a1a] hover:bg-[#111] transition-colors">
+                                <td class="py-3 px-4">Break</td>
+                                <td class="py-3 px-4">Broke</td>
+                                <td class="py-3 px-4 text-numb-cyan">Broken</td>
+                            </tr>
+                            <tr class="border-b border-[#1a1a1a] hover:bg-[#111] transition-colors">
+                                <td class="py-3 px-4">Feel</td>
+                                <td class="py-3 px-4">Felt</td>
+                                <td class="py-3 px-4 text-numb-cyan">Felt</td>
+                            </tr>
+                            <tr class="border-b border-[#1a1a1a] hover:bg-[#111] transition-colors">
+                                <td class="py-3 px-4">See</td>
+                                <td class="py-3 px-4">Saw</td>
+                                <td class="py-3 px-4 text-numb-cyan">Seen</td>
+                            </tr>
+                            <tr class="hover:bg-[#111] transition-colors">
+                                <td class="py-3 px-4">Lose</td>
+                                <td class="py-3 px-4">Lost</td>
+                                <td class="py-3 px-4 text-numb-cyan">Lost</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-6 text-center z-20 w-full max-w-4xl mx-auto">
+                    <p class="text-xs md:text-sm text-gray-400 font-mono bg-[#050505] inline-block px-4 py-2 border border-[#1a1a1a] rounded">Regular verbs just add -ED (e.g. Play -> Played -> Played).</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 14: DRILL 1 (HAVE/HAS) -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 14 • Practice</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">The Formula</h1>
+                <p class="text-sm text-gray-400 mb-6 text-center z-20 font-mono bg-[#050505] inline-block px-4 py-2 border border-[#1a1a1a] rounded">Formula: Person + Have/Has + Past Participle (V3)</p>
+                <div class="text-2xl md:text-4xl font-black mb-8 glass-panel p-8 rounded text-center text-white w-full max-w-3xl mx-auto z-20 font-display tracking-wide uppercase">
+                    "She <span class="text-numb-cyan border-b-4 border-numb-cyan pb-1 px-6">_______</span> lost her keys."
+                </div>
+                <div class="grid grid-cols-2 gap-6 w-full max-w-3xl mx-auto options-group z-20 font-mono">
+                    <button class="glass-panel p-6 text-xl md:text-2xl font-black text-gray-300 hover:border-numb-cyan mcq-btn rounded uppercase" onclick="selectMCQ(this, 'wrong')">Have</button>
+                    <button class="glass-panel p-6 text-xl md:text-2xl font-black text-gray-300 hover:border-numb-cyan mcq-btn rounded uppercase" onclick="selectMCQ(this, 'correct', 'hub-dr1')">Has</button>
+                </div>
+                <div class="hidden mt-6 p-4 bg-numb-cyan/10 border-l-4 border-numb-cyan font-bold text-white w-full max-w-3xl mx-auto text-center text-sm md:text-base z-20 rounded-r font-mono" id="hub-dr1">
+                    > Correct! He/She/It = HAS.
+                </div>
+            </section>
+
+            <!-- SLIDE 15: DRILL 2 (PARTICIPLE) -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 15 • Practice</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">The Tricky Verb</h1>
+                <p class="text-sm text-gray-400 mb-8 text-center z-20 font-mono">What is the Past Participle (V3) of "Become"?</p>
+                <div class="text-2xl md:text-4xl font-black mb-8 glass-panel p-8 rounded text-center text-white w-full max-w-3xl mx-auto z-20 font-display uppercase tracking-wide">
+                    "I have <span class="text-numb-cyan border-b-4 border-numb-cyan pb-1 px-6">_______</span> so numb."
+                </div>
+                <div class="space-y-4 w-full max-w-3xl mx-auto options-group z-20 font-mono">
+                    <button class="w-full text-left glass-panel p-5 text-base md:text-lg font-bold text-gray-300 hover:border-numb-cyan mcq-btn rounded uppercase" onclick="selectMCQ(this, 'wrong')">A) became</button>
+                    <button class="w-full text-left glass-panel p-5 text-base md:text-lg font-bold text-gray-300 hover:border-numb-cyan mcq-btn rounded uppercase" onclick="selectMCQ(this, 'wrong')">B) becomed</button>
+                    <button class="w-full text-left glass-panel p-5 text-base md:text-lg font-bold text-gray-300 hover:border-numb-cyan mcq-btn rounded uppercase" onclick="selectMCQ(this, 'correct', 'hub-dr2')">C) become</button>
+                </div>
+                <div id="hub-dr2" class="hidden mt-6 p-4 bg-numb-cyan/10 border-l-2 border-numb-cyan font-bold text-white text-center w-full max-w-3xl mx-auto rounded-r z-20 font-mono text-sm">
+                    > Correct! Become (V1) -> Became (V2) -> Become (V3).
+                </div>
+            </section>
+
+            <!-- SLIDE 16: CATCH THE BUG -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 16 • Minigame</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Catch the Bug</h1>
+                <p class="text-sm text-gray-400 mb-8 text-center z-20 font-mono">Click the incorrect word to fix the grammar glitch.</p>
+                
+                <div class="text-2xl md:text-4xl font-black font-display glass-panel p-10 md:p-14 text-center text-white w-full max-w-4xl mx-auto z-20 uppercase tracking-widest">
+                    "I <span id="bug-word" class="cursor-pointer border-b-4 border-dashed border-numb-red text-numb-red pb-1 transition-colors hover:bg-numb-red hover:text-white rounded px-2" onclick="fixBug()">has</span> become so numb."
+                </div>
+                
+                <div id="bug-input-container" class="hidden mt-8 flex-col items-center gap-4 w-full max-w-sm mx-auto z-20">
+                    <div class="flex gap-3 w-full">
+                        <input type="text" id="bug-input" class="flex-1 bg-[#050505] border-2 border-[#1a1a1a] rounded px-4 py-3 text-xl font-bold text-white text-center focus:border-numb-cyan outline-none uppercase font-mono" placeholder="Type fix">
+                        <button onclick="checkBug()" class="bg-numb-cyan text-black font-black px-6 py-3 rounded hover:bg-white transition-colors font-mono uppercase">FIX</button>
+                    </div>
+                </div>
+                
+                <div id="bug-hub" class="hidden mt-6 p-4 bg-emerald-500/10 border-l-4 border-emerald-500 font-bold text-emerald-500 w-full max-w-4xl mx-auto text-center text-sm md:text-base z-20 rounded-r font-mono">
+                    > SYSTEM RESTORED: "I HAVE become..."
+                </div>
+            </section>
+
+            <!-- SLIDE 17: SENTENCE BUILDER (DROP THE BEAT) -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 17 • Minigame</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Drop the Beat</h1>
+                <p class="text-sm text-gray-400 mb-8 text-center z-20 font-mono">> Click the words to rebuild the chorus.</p>
+                
+                <div id="t-blanks-container" class="glass-panel p-8 md:p-12 text-center w-full max-w-4xl mx-auto z-20 relative transition-transform">
+                    <div class="text-base md:text-xl font-bold mb-10 text-white flex flex-wrap justify-center items-center gap-y-4 font-sans">
+                        "<span class="tape-blank" id="t-blank1" onclick="returnTape(1)"></span> 
+                         <span class="tape-blank" id="t-blank2" onclick="returnTape(2)"></span> 
+                         <span class="tape-blank" id="t-blank3" onclick="returnTape(3)"></span> 
+                         <span class="tape-blank" id="t-blank4" onclick="returnTape(4)"></span>"
+                    </div>
+                    <div class="flex gap-3 justify-center flex-wrap" id="tape-bank">
+                        <div class="tape-piece" onclick="fillTape(this, 'so')">so</div>
+                        <div class="tape-piece" onclick="fillTape(this, 'numb')">numb</div>
+                        <div class="tape-piece" onclick="fillTape(this, 'I\'ve')">I've</div>
+                        <div class="tape-piece" onclick="fillTape(this, 'become')">become</div>
+                    </div>
+                </div>
+                <div id="tape-hub" class="hidden mt-4 p-3 bg-numb-cyan/10 border-l-2 border-numb-cyan text-white font-bold text-sm md:text-base w-full max-w-4xl mx-auto text-center z-20 rounded-r font-mono">
+                    > "I've become so numb..."
+                </div>
+            </section>
+
+            <!-- SLIDE 18: THE MISSING PIECES -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 18 • Premium Minigame</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Missing Pieces</h1>
+                <p class="text-sm text-gray-400 mb-6 text-center z-20 font-mono">Fill the blanks to set boundaries.</p>
+                
+                <div class="text-xl md:text-2xl font-bold glass-panel p-6 md:p-8 w-full max-w-3xl mx-auto leading-relaxed text-center z-20">
+                    "All I want to <span id="blank-1" class="border-b-2 border-[#555] px-4 text-[#555] mx-1">1</span><br>
+                    Is be more like <span id="blank-2" class="border-b-2 border-[#555] px-4 text-[#555] mx-1">2</span><br>
+                    And be less like <span id="blank-3" class="border-b-2 border-[#555] px-4 text-[#555] mx-1">3</span>"
+                </div>
+                
+                <div id="missing-word-bank" class="flex gap-3 mt-6 justify-center z-20">
+                    <button class="missing-btn bg-[#111] border border-[#333] px-6 py-2 text-sm md:text-base font-bold rounded hover:border-numb-cyan hover:text-numb-cyan transition-colors" onclick="fillMissingWord(this, 'you')">you</button>
+                    <button class="missing-btn bg-[#111] border border-[#333] px-6 py-2 text-sm md:text-base font-bold rounded hover:border-numb-cyan hover:text-numb-cyan transition-colors" onclick="fillMissingWord(this, 'do')">do</button>
+                    <button class="missing-btn bg-[#111] border border-[#333] px-6 py-2 text-sm md:text-base font-bold rounded hover:border-numb-cyan hover:text-numb-cyan transition-colors" onclick="fillMissingWord(this, 'me')">me</button>
+                </div>
+
+                <div id="missing-hub" class="hidden mt-4 p-3 bg-emerald-500/10 border-l-2 border-emerald-500 text-emerald-500 font-bold text-sm w-full max-w-3xl mx-auto text-center z-20 rounded-r font-mono">
+                    > Lesson learned: Setting boundaries.
+                </div>
+            </section>
+
+            <!-- SLIDE 19: RHYME MATCHER -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 19 • Minigame</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Rhyme Matcher</h1>
+                <p class="text-sm text-gray-400 mb-6 text-center z-20 font-mono">Match the words that have the same sound.</p>
+                
+                <div class="flex gap-4 md:gap-8 justify-center w-full max-w-2xl mx-auto z-20 font-sans">
+                    <div class="flex flex-col gap-3 w-full" id="rhyme-col-a">
+                        <button class="rhyme-btn glass-panel py-3 rounded text-sm md:text-base font-bold text-gray-300" data-id="1" data-side="a" onclick="selectRhyme(this)">Numb</button>
+                        <button class="rhyme-btn glass-panel py-3 rounded text-sm md:text-base font-bold text-gray-300" data-id="2" data-side="a" onclick="selectRhyme(this)">There</button>
+                        <button class="rhyme-btn glass-panel py-3 rounded text-sm md:text-base font-bold text-gray-300" data-id="3" data-side="a" onclick="selectRhyme(this)">You</button>
+                    </div>
+                    <div class="flex flex-col gap-3 w-full" id="rhyme-col-b">
+                        <button class="rhyme-btn glass-panel py-3 rounded text-sm md:text-base font-bold text-gray-300" data-id="2" data-side="b" onclick="selectRhyme(this)">Aware</button>
+                        <button class="rhyme-btn glass-panel py-3 rounded text-sm md:text-base font-bold text-gray-300" data-id="3" data-side="b" onclick="selectRhyme(this)">Do</button>
+                        <button class="rhyme-btn glass-panel py-3 rounded text-sm md:text-base font-bold text-gray-300" data-id="1" data-side="b" onclick="selectRhyme(this)">Dumb</button>
+                    </div>
+                </div>
+                <div id="rhyme-hub" class="hidden mt-6 p-3 bg-numb-cyan/10 border-l-2 border-numb-cyan text-white font-bold text-sm text-center w-full max-w-2xl mx-auto rounded-r z-20 font-mono">
+                    > Rhyme scheme mapped!
+                </div>
+            </section>
+
+            <!-- SLIDE 20: PRONUNCIATION STATION -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 20 • Speaking</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Pronunciation</h1>
+                <p class="text-sm text-gray-400 mb-8 text-center z-20 font-mono">Contractions in spoken English.</p>
+                
+                <div class="glass-panel p-10 w-full max-w-3xl mx-auto text-center z-20 flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="flex-1">
+                        <p class="text-base font-bold text-gray-500 mb-2 uppercase font-mono">Written Formal</p>
+                        <p class="text-2xl font-black text-white uppercase">"I have become"</p>
+                    </div>
+                    <div class="text-4xl text-gray-600 hidden md:block">➡</div>
+                    <div class="flex-1 bg-[#050505] p-6 rounded border border-numb-cyan/30 shadow-[0_0_15px_rgba(0,229,255,0.1)]">
+                        <p class="text-base font-bold text-numb-cyan mb-2 uppercase font-mono">Spoken</p>
+                        <p class="text-4xl md:text-5xl font-black font-display text-white uppercase mb-2">I've</p>
+                        <p class="text-sm text-gray-400 font-mono bg-[#111] inline-block px-3 py-1 rounded">/ aɪv /</p>
+                    </div>
+                </div>
+                <div class="mt-8 p-5 bg-[#050505] border border-[#1a1a1a] rounded w-full max-w-3xl mx-auto text-center z-20">
+                    <p class="text-gray-300 text-sm md:text-base font-sans">Native speakers rarely say "I have" in conversation. It becomes <strong class="text-white">"I've"</strong> with a soft 'v' sound.</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 21: SPEAKING (HAVE YOU EVER) -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 21 • Speaking</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Life Experiences</h1>
+                <p class="text-sm text-gray-400 mb-6 text-center z-20 font-mono">Answer the question out loud!</p>
+                
+                <div class="glass-panel p-10 w-full max-w-4xl mx-auto text-center mb-8 z-20">
+                    <h3 class="text-2xl md:text-4xl font-black text-white mb-10 font-display uppercase tracking-wide">"Have you ever felt misunderstood?"</h3>
+                    <div class="flex flex-col sm:flex-row gap-6 justify-center font-mono uppercase font-bold text-base">
+                        <div class="bg-emerald-900/20 border-2 border-emerald-500/50 p-5 rounded text-emerald-400 hover:bg-emerald-900/40 cursor-pointer transition-colors w-full sm:w-1/2">
+                            "Yes, I have!"
+                        </div>
+                        <div class="bg-numb-red/20 border-2 border-numb-red/50 p-5 rounded text-numb-red hover:bg-numb-red/40 cursor-pointer transition-colors w-full sm:w-1/2">
+                            "No, I haven't."
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 22: ROLEPLAY -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 22 • Roleplay</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Set Boundaries</h1>
+                <p class="text-sm text-gray-400 mb-8 text-center z-20 font-mono">Teacher = Parent. Student = Teenager.</p>
+                
+                <div class="glass-panel p-8 md:p-12 w-full max-w-4xl mx-auto z-20 border-l-4 border-numb-red shadow-[0_0_20px_rgba(255,0,60,0.1)]">
+                    <p class="text-numb-red font-bold text-xs uppercase tracking-widest mb-3 font-mono bg-numb-red/10 inline-block px-3 py-1 rounded">Parent says:</p>
+                    <p class="text-xl md:text-3xl font-bold text-white italic mb-10 font-display tracking-wide leading-relaxed">"You must study law! Art is not a real job. You are making a mistake!"</p>
+                    
+                    <p class="text-numb-cyan font-bold text-xs uppercase tracking-widest mb-3 font-mono bg-numb-cyan/10 inline-block px-3 py-1 rounded mt-4">You say (using lyrics):</p>
+                    <p class="text-lg md:text-2xl font-black text-gray-300 font-display uppercase tracking-wider">"I'm tired of being what you want me to be."</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 23: DEEP DIVE -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 23 • Deep Dive</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Discussion</h1>
+                <div class="glass-panel p-10 md:p-14 w-full max-w-4xl mx-auto text-center relative z-20 mt-4">
+                    <span class="text-6xl md:text-8xl text-numb-cyan absolute top-4 left-6 opacity-20 font-display">"</span>
+                    <p class="text-2xl md:text-4xl font-black italic text-white leading-relaxed z-10 relative mt-4 font-display uppercase tracking-wide">Every step that I take is another mistake to you.</p>
+                    <span class="text-6xl md:text-8xl text-numb-cyan absolute bottom-0 right-6 opacity-20 font-display">"</span>
+                </div>
+                <div class="mt-8 p-5 bg-[#050505] border border-[#1a1a1a] rounded w-full max-w-4xl mx-auto text-center z-20">
+                    <p class="text-gray-300 text-base md:text-lg font-sans"><strong>Discuss:</strong> Why does constant criticism make people feel "numb" eventually?</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 24: SONG REVIEW -->
+            <section class="slide">
+                <h2 class="font-bold text-numb-cyan tracking-widest uppercase text-[10px] mb-2 z-20 text-center font-mono">Track 24 • Review</h2>
+                <h1 class="compact-title font-black font-display text-white z-20 text-center uppercase">Rate the Song</h1>
+                <p class="text-sm text-gray-400 mb-10 text-center z-20 font-mono">How many stars do you give "Numb"?</p>
+                
+                <div class="flex justify-center gap-3 md:gap-6 w-full max-w-3xl mx-auto mb-8 z-20">
+                    <button onclick="rateSong(this, 1)" class="star-btn text-5xl md:text-6xl opacity-30 hover:opacity-100 transition-all grayscale hover:grayscale-0">⭐</button>
+                    <button onclick="rateSong(this, 2)" class="star-btn text-5xl md:text-6xl opacity-30 hover:opacity-100 transition-all grayscale hover:grayscale-0">⭐</button>
+                    <button onclick="rateSong(this, 3)" class="star-btn text-5xl md:text-6xl opacity-30 hover:opacity-100 transition-all grayscale hover:grayscale-0">⭐</button>
+                    <button onclick="rateSong(this, 4)" class="star-btn text-5xl md:text-6xl opacity-30 hover:opacity-100 transition-all grayscale hover:grayscale-0">⭐</button>
+                    <button onclick="rateSong(this, 5)" class="star-btn text-5xl md:text-6xl opacity-30 hover:opacity-100 transition-all grayscale hover:grayscale-0">⭐</button>
+                </div>
+                
+                <div id="review-hub" class="hidden mt-6 p-5 bg-numb-cyan/10 border-l-4 border-numb-cyan w-full max-w-3xl mx-auto text-left z-20 rounded-r">
+                    <p class="text-white text-lg font-bold mb-2">You gave it <span id="star-count" class="text-numb-cyan font-black text-2xl mx-1">X</span> stars!</p>
+                    <p class="text-gray-300 text-sm font-mono">"I give this song <span class="text-numb-cyan">___</span> stars because it is..." (powerful, energetic, angry, classic).</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 25: PLATINUM RECORD -->
+            <section class="slide">
+                <div class="text-center z-20 flex flex-col items-center">
+                    <div class="w-40 h-40 md:w-56 md:h-56 rounded-full bg-gradient-to-tr from-gray-900 to-gray-500 shadow-[0_0_50px_rgba(0,229,255,0.4)] mb-8 flex items-center justify-center relative border-4 border-[#050505] vinyl-spin">
+                        <div class="w-14 h-14 rounded-full bg-black border-2 border-numb-cyan flex items-center justify-center z-20"><div class="w-3 h-3 rounded-full bg-white"></div></div>
+                    </div>
+                    <span class="bg-numb-cyan text-black font-bold px-4 py-1.5 rounded text-[10px] tracking-widest font-mono uppercase mb-4">MISSION COMPLETE</span>
+                    <h1 class="text-5xl md:text-7xl font-black font-display text-white mb-6 uppercase tracking-wider">Platinum Record</h1>
+                    <p class="text-base md:text-lg font-medium text-gray-400 mb-10 max-w-xl leading-relaxed">You survived the Nu-Metal era and conquered the Present Perfect. Class dismissed!</p>
+                    <button onclick="goToSlide(0)" class="bg-[#050505] border-2 border-white text-white font-bold font-sans text-sm md:text-base px-10 py-4 rounded hover:bg-white hover:text-black transition-colors uppercase tracking-widest shadow-[0_0_20px_rgba(255,255,255,0.1)]">Restart Session</button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ================= FIXED BOTTOM DASHBOARD ================= -->
+    <footer class="fixed bottom-0 left-0 w-full h-[90px] lg:h-[110px] bg-[#0a0a0a] border-t-2 border-[#1a1a1a] shadow-[0_-10px_40px_rgba(0,0,0,0.9)] z-50 flex items-center justify-between px-4 lg:px-8">
+        
+        <!-- Left: Mini Tape -->
+        <div class="flex items-center gap-4 w-1/3">
+            <div class="relative w-12 h-12 lg:w-16 lg:h-16 shrink-0">
+                <div id="vinyl-record" class="absolute inset-0 rounded bg-black border border-[#333] flex items-center justify-center overflow-hidden vinyl-spin shadow-inner">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/0/0c/Linkin_Park_Meteora_Album_Cover.jpg" class="w-full h-full object-cover opacity-80 grayscale">
+                </div>
+            </div>
+            <div class="hidden lg:flex flex-col justify-center bg-[#050505] border border-[#1a1a1a] rounded px-4 py-2 w-48 shadow-inner">
+                <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-numb-cyan font-mono text-[10px] font-bold tracking-widest uppercase" id="lcd-text">TRK 01</span>
+                    <span class="text-gray-500 font-mono text-[9px]" id="lcd-time">0:00</span>
+                </div>
+                <div class="w-full bg-[#111] h-1.5 rounded-full overflow-hidden border border-[#222]">
+                    <div id="lcd-progress" class="h-full bg-numb-cyan w-0 transition-all duration-300 shadow-[0_0_5px_#00E5FF]"></div>
+                </div>
+                <p class="text-white font-bold text-[10px] truncate font-sans uppercase mt-1">Numb</p>
+            </div>
+        </div>
+
+        <!-- Center: Playback Controls -->
+        <div class="flex flex-col items-center justify-center gap-1 w-1/3">
+            <div class="flex items-center gap-4 lg:gap-8">
+                <button onclick="prevSlide()" id="btn-prev" class="chunky-btn w-10 h-10 lg:w-12 lg:h-12 rounded disabled:opacity-50 flex items-center justify-center text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-backward-step text-sm"></i>
+                </button>
+                
+                <button onclick="togglePlayPause()" class="chunky-btn w-12 h-12 lg:w-14 lg:h-14 rounded flex items-center justify-center border-numb-cyan text-numb-cyan shadow-[0_0_15px_rgba(0,229,255,0.15)]">
+                    <i id="icon-play" class="fa-solid fa-play ml-0.5 hidden text-lg"></i>
+                    <i id="icon-pause" class="fa-solid fa-pause text-lg"></i>
+                </button>
+
+                <button onclick="nextSlide()" id="btn-next" class="chunky-btn w-10 h-10 lg:w-12 lg:h-12 rounded disabled:opacity-50 flex items-center justify-center text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-forward-step text-sm"></i>
+                </button>
+            </div>
+            <span class="text-[8px] lg:text-[9px] text-gray-600 font-mono tracking-widest uppercase font-bold mt-2">WOLFFY OS v2.0</span>
+        </div>
+
+        <!-- Right: Tools -->
+        <div class="flex items-center justify-end gap-3 w-1/3">
+            <button onclick="toggleWhiteboard()" class="chunky-btn w-10 h-10 lg:w-12 lg:h-12 rounded flex items-center justify-center group" title="Teacher Terminal">
+                <i class="fa-solid fa-terminal text-gray-400 group-hover:text-numb-cyan text-xs lg:text-sm"></i>
+            </button>
+            <button onclick="toggleDictSidebar()" class="chunky-btn w-10 h-10 lg:w-12 lg:h-12 rounded flex items-center justify-center group" title="Smart Dictionary">
+                <i class="fa-solid fa-book text-gray-400 group-hover:text-numb-cyan text-xs lg:text-sm"></i>
+            </button>
+            <button onclick="toggleFullScreen()" class="chunky-btn w-10 h-10 lg:w-12 lg:h-12 rounded hidden md:flex items-center justify-center group" title="Fullscreen">
+                <i class="fa-solid fa-expand text-gray-400 group-hover:text-numb-cyan text-xs lg:text-sm"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ================= SMART DICT (Right Panel) ================= -->
+    <aside id="dictPanel" class="fixed top-0 right-0 h-full w-full md:w-[350px] bg-[#0a0a0a] border-l border-[#222] text-white z-[60] transform translate-x-full transition-transform duration-500 flex flex-col shadow-2xl pb-[90px]">
+        <div class="p-4 border-b border-[#222] flex justify-between items-center bg-[#111]">
+            <h2 class="text-lg font-black font-display text-white flex items-center gap-2 uppercase">
+                <i class="fa-solid fa-book text-numb-cyan"></i> DICTIONARY
+            </h2>
+            <button onclick="toggleDictSidebar(false)" class="text-gray-500 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-5 flex-1 overflow-y-auto hide-scroll" id="dict-content">
+            <div class="flex flex-col items-center justify-center h-full text-center opacity-50">
+                <i class="fa-solid fa-arrow-pointer text-3xl mb-4 text-numb-cyan"></i>
+                <p class="text-sm font-sans">Double-click any English word to translate.</p>
+                <input type="text" class="mt-6 bg-[#000] border border-[#333] rounded px-3 py-2 w-full text-center outline-none focus:border-numb-cyan text-white font-mono text-xs" placeholder="> Type word + Enter" onkeypress="if(event.key === 'Enter') fetchDict(this.value)">
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= TEACHER TOOLS (Left Panel) ================= -->
+    <aside id="whiteboardPanel" class="fixed top-0 left-0 h-full w-full md:w-[400px] bg-[#0a0a0a] border-r border-[#222] text-white z-[60] transform -translate-x-full transition-transform duration-500 flex flex-col shadow-2xl pb-[90px]">
+        <div class="p-4 border-b border-[#222] flex justify-between items-center bg-[#111]">
+            <h2 class="text-lg font-black font-display text-gray-300 uppercase tracking-widest">Teacher Terminal</h2>
+            <button onclick="toggleWhiteboard(false)" class="text-gray-500 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="p-4 border-b border-[#222] bg-[#050505]">
+            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest block mb-2 font-mono">> Praise Drops</span>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="triggerPraise('ROCK ON! 🤘', 'Flawless execution.')" class="border border-numb-cyan text-numb-cyan font-bold py-1.5 rounded text-[10px] hover:bg-numb-cyan hover:text-black transition-colors font-mono">ROCK ON!</button>
+                <button onclick="triggerPraise('AMAZING! ✨', 'Target neutralized.')" class="border border-white text-white font-bold py-1.5 rounded text-[10px] hover:bg-white hover:text-black transition-colors font-mono">AMAZING!</button>
+            </div>
+        </div>
+
+        <div class="flex-1 p-4 bg-[#0a0a0a]">
+            <textarea id="teacher-notepad" class="w-full h-full bg-transparent text-gray-300 text-sm font-mono outline-none resize-none leading-relaxed placeholder:text-gray-700" placeholder="> Awaiting input... write notes here..."></textarea>
+        </div>
+    </aside>
+
+    <!-- ================= PRAISE OVERLAY ================= -->
+    <div id="praise-overlay" class="fixed inset-0 z-[100] flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-300 bg-[#050505]/90 backdrop-blur-sm">
+        <div id="praise-card" class="bg-[#111] border border-numb-cyan p-8 md:p-12 rounded-xl text-center transform scale-50 transition-all duration-500 shadow-[0_0_40px_rgba(6,182,212,0.3)] flex flex-col items-center">
+            <h1 id="praise-main" class="text-4xl md:text-6xl font-black font-display text-white mb-4 tracking-tight uppercase">ROCK ON!</h1>
+            <p id="praise-sub" class="text-xs md:text-sm text-black bg-numb-cyan px-3 py-1 font-bold font-mono uppercase tracking-widest rounded">Flawless execution.</p>
+        </div>
+    </div>
+
+    <!-- ================= LYRIC INSIGHTS OVERLAY ================= -->
+    <div id="lyric-insight-overlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#050505]/90 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 p-4">
+        <div id="lyric-insight-card" class="bg-[#111] border border-[#333] rounded-xl p-6 lg:p-8 max-w-xl w-full shadow-[0_0_30px_rgba(6,182,212,0.15)] transform scale-95 transition-transform duration-300 relative">
+            <button onclick="closeLyricInsight()" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors bg-[#222] w-8 h-8 rounded flex items-center justify-center font-mono text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="mb-3"><span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest text-black bg-numb-cyan font-mono">Insight</span></div>
+            <h2 id="insight-title" class="text-2xl font-black font-display text-white mb-2 uppercase">Title</h2>
+            <p id="insight-explanation" class="text-sm text-gray-300 leading-relaxed mb-6 border-l-2 border-numb-cyan pl-3 bg-[#050505] py-2 pr-2 rounded-r font-sans">Exp</p>
+            <div class="bg-[#1a1a1a] p-5 rounded border border-[#333]">
+                <p id="insight-question" class="text-sm font-bold text-numb-cyan mb-3 font-mono">> Question?</p>
+                <div id="insight-options" class="flex flex-col gap-2"></div>
+                <div id="insight-feedback" class="hidden mt-4 text-center text-emerald-500 font-black text-sm animate-pulse font-display uppercase tracking-widest">Accepted! 🤘</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let isPlaying = true;
+
+        function init() { updateUI(); }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                slides[currentSlide].classList.remove('active');
+                currentSlide++;
+                slides[currentSlide].classList.add('active');
+                updateUI();
+                if(currentSlide === totalSlides - 1) shootConfetti();
+                scrollToTop();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                slides[currentSlide].classList.remove('active');
+                currentSlide--;
+                slides[currentSlide].classList.add('active');
+                updateUI();
+                scrollToTop();
+            }
+        }
+
+        function goToSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+            updateUI();
+            scrollToTop();
+        }
+
+        function scrollToTop() {
+            const screen = document.getElementById('slides-container');
+            if(screen) screen.scrollTop = 0;
+        }
+
+        function updateUI() {
+            document.getElementById('btn-prev').disabled = currentSlide === 0;
+            document.getElementById('btn-next').disabled = currentSlide === totalSlides - 1;
+            document.getElementById('lcd-text').innerText = `TRK ${(currentSlide + 1).toString().padStart(2, '0')}`;
+            
+            const progress = totalSlides > 1 ? (currentSlide / (totalSlides - 1)) * 100 : 0;
+            document.getElementById('lcd-progress').style.width = `${progress}%`;
+            
+            const totalSecs = 186; // 3:06 Numb
+            const curSecs = Math.floor((progress / 100) * totalSecs);
+            document.getElementById('lcd-time').innerText = `${Math.floor(curSecs/60)}:${(curSecs%60).toString().padStart(2,'0')}`;
+        }
+
+        function togglePlayPause() {
+            isPlaying = !isPlaying;
+            document.getElementById('icon-play').classList.toggle('hidden', isPlaying);
+            document.getElementById('icon-pause').classList.toggle('hidden', !isPlaying);
+            const vinyl = document.getElementById('vinyl-record');
+            if(vinyl) vinyl.classList.toggle('vinyl-paused', !isPlaying);
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e=>console.log(e));
+            else if (document.exitFullscreen) document.exitFullscreen();
+        }
+
+        function toggleWhiteboard(forceState) {
+            const b = document.getElementById('whiteboardPanel');
+            if (forceState === false) b.classList.add('-translate-x-full');
+            else b.classList.toggle('-translate-x-full');
+        }
+
+        function toggleDictSidebar(forceState) {
+            const p = document.getElementById('dictPanel');
+            if (forceState === false) p.classList.add('translate-x-full');
+            else if (forceState === true) p.classList.remove('translate-x-full');
+            else p.classList.toggle('translate-x-full');
+        }
+
+        // Smart Dict API
+        document.addEventListener('dblclick', async (e) => {
+            if(e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            const sel = window.getSelection().toString().trim();
+            if(sel && /^[A-Za-z]+$/.test(sel)) fetchDict(sel.toLowerCase());
+        });
+
+        async function fetchDict(word) {
+            if(!word) return;
+            toggleDictSidebar(true);
+            const content = document.getElementById('dict-content');
+            content.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-numb-cyan"><i class="fa-solid fa-spinner fa-spin text-3xl mb-4"></i><p class="font-mono text-xs">Searching Database...</p></div>`;
+            try {
+                const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+                const data = await res.json();
+                if(data.title) {
+                    content.innerHTML = `<div class="mt-6 text-center"><h3 class="text-2xl font-black text-white font-display uppercase">${word}</h3><p class="text-gray-500 mt-2 font-mono text-xs">> Not found in memory.</p></div><input type="text" class="mt-4 bg-[#000] border border-[#333] rounded px-3 py-2 w-full outline-none text-white focus:border-numb-cyan font-mono text-xs" placeholder="> Search another..." onkeypress="if(event.key === 'Enter') fetchDict(this.value)">`;
+                    return;
+                }
+                const entry = data[0];
+                const def = entry.meanings[0].definitions[0].definition;
+                content.innerHTML = `
+                    <div class="mt-4">
+                        <h3 class="text-2xl font-black text-numb-cyan uppercase font-display">${entry.word}</h3>
+                        <p class="text-gray-500 mt-1 font-mono text-xs">> ${entry.meanings[0].partOfSpeech}</p>
+                        <div class="mt-4 p-3 bg-[#000] rounded border border-[#222]"><p class="text-white text-sm leading-relaxed font-sans">${def}</p></div>
+                    </div>
+                    <input type="text" class="mt-6 bg-[#000] border border-[#333] rounded px-3 py-2 w-full outline-none text-white focus:border-numb-cyan font-mono text-xs" placeholder="> Search another..." onkeypress="if(event.key === 'Enter') fetchDict(this.value)">
+                `;
+            } catch(err) { content.innerHTML = `<p class="text-numb-red mt-6 text-center font-mono text-xs">> Error fetching data.</p>`; }
+        }
+
+        // Canva-style Tribute
+        function revealTribute() {
+            document.getElementById('tribute-box').classList.add('illuminated');
+            document.getElementById('tribute-mic').classList.add('opacity-0', 'scale-50');
+            document.getElementById('tribute-text').classList.replace('opacity-0', 'opacity-100');
+            document.getElementById('tribute-followup').classList.remove('hidden');
+            shootConfetti();
+        }
+
+        // MCQ
+        function selectMCQ(btn, type, hubId) {
+            const group = btn.closest('.options-group');
+            group.querySelectorAll('.mcq-btn').forEach(b => { b.classList.remove('border-numb-cyan', 'border-numb-red', 'bg-[#151515]'); });
+            
+            if(type === 'correct' || type === 'any') { 
+                btn.classList.add('border-numb-cyan', 'bg-[#151515]'); 
+                if(hubId) document.getElementById(hubId).classList.remove('hidden'); 
+                shootConfetti(); 
+            }
+            else { btn.classList.add('shake', 'border-numb-red'); setTimeout(() => btn.classList.remove('shake', 'border-numb-red'), 400); }
+        }
+
+        // Metaphor Decoder (Vocab)
+        function revealVocab(el, english, def, q, stageId) {
+            if(!el.classList.contains('revealed')) {
+                el.classList.add('revealed');
+                el.querySelector('.vocab-text').innerText = english.toUpperCase();
+                el.querySelector('.vocab-status').innerText = '[DECODED]';
+            }
+            const infoPanel = document.getElementById('vocab-info-' + stageId);
+            if(infoPanel) {
+                infoPanel.classList.remove('hidden');
+                document.getElementById('v-title-' + stageId).innerText = english;
+                document.getElementById('v-def-' + stageId).innerText = def;
+                document.getElementById('v-q-' + stageId).innerText = q;
+            }
+        }
+
+        // Tuner (Grammar Mixer)
+        let machineActive = false;
+        function toggleMachine() {
+            machineActive = !machineActive;
+            const track = document.querySelector('.toggle-switch');
+            const txtNormal = document.getElementById('text-reality');
+            const txtPower = document.getElementById('text-imagination');
+
+            if(machineActive) {
+                track.classList.add('active');
+                txtNormal.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+                txtPower.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+                shootConfetti();
+            } else {
+                track.classList.remove('active');
+                txtNormal.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+                txtPower.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+            }
+        }
+
+        // Catch the Bug
+        function fixBug() {
+            const w = document.getElementById('bug-word');
+            w.classList.remove('border-numb-red', 'text-numb-red', 'hover:bg-numb-red', 'hover:text-white');
+            w.classList.add('bg-white', 'text-black', 'border-transparent');
+            document.getElementById('bug-input-container').classList.remove('hidden');
+            document.getElementById('bug-input').focus();
+        }
+        function checkBug() {
+            const v = document.getElementById('bug-input').value.toLowerCase().trim();
+            if(v === 'have') {
+                document.getElementById('bug-input-container').classList.add('hidden');
+                const w = document.getElementById('bug-word');
+                w.innerText = 'HAVE'; w.className = 'text-numb-cyan font-black border-b-2 border-numb-cyan pb-1';
+                document.getElementById('bug-hub').classList.remove('hidden');
+                shootConfetti();
+            } else {
+                const i = document.getElementById('bug-input');
+                i.classList.add('shake', 'border-[#ef4444]');
+                setTimeout(() => i.classList.remove('shake', 'border-[#ef4444]'), 400);
+            }
+        }
+
+        // NEW: Drop the Beat (Sentence Builder) - Improved Logic
+        let userSentence = [null, null, null, null];
+        const expectedSentence = ["I've", "become", "so", "numb"];
+
+        function fillTape(btn, word) {
+            // Find the first empty spot
+            let emptyIndex = userSentence.indexOf(null);
+            if (emptyIndex === -1) return; // All blanks are filled
+
+            // Update array and UI button
+            userSentence[emptyIndex] = word;
+            btn.classList.add('used');
+            btn.setAttribute('data-target-blank', emptyIndex + 1);
+
+            // Update the blank
+            const b = document.getElementById(`t-blank${emptyIndex + 1}`);
+            if(b) {
+                b.innerText = word;
+                b.classList.add('filled');
+                b.setAttribute('data-original-word', word);
+            }
+
+            // Check if all spots are filled now
+            if (!userSentence.includes(null)) {
+                checkBeat();
+            }
+        }
+
+        function returnTape(n) {
+            const b = document.getElementById(`t-blank${n}`);
+            if(!b) return;
+            const word = b.getAttribute('data-original-word');
+            if(!word) return;
+
+            // Clear the blank
+            b.innerText = "";
+            b.classList.remove('filled');
+            b.removeAttribute('data-original-word');
+
+            // Remove from array
+            userSentence[n - 1] = null;
+
+            // Restore the button in the bank
+            document.querySelectorAll('.tape-piece').forEach(p => {
+                if(p.innerText.toLowerCase() === word.toLowerCase() && p.classList.contains('used')) {
+                    p.classList.remove('used');
+                    p.removeAttribute('data-target-blank');
+                }
+            });
+
+            // Hide success message if it was showing
+            document.getElementById('tape-hub').classList.add('hidden');
+        }
+
+        function checkBeat() {
+            let isCorrect = true;
+            for(let i=0; i<4; i++) {
+                if(userSentence[i].toLowerCase() !== expectedSentence[i].toLowerCase()) {
+                    isCorrect = false; break;
+                }
+            }
+
+            if(isCorrect) {
+                document.getElementById('tape-hub').classList.remove('hidden');
+                shootConfetti();
+            } else {
+                const container = document.getElementById('t-blanks-container');
+                container.classList.add('shake', 'text-numb-red');
+                setTimeout(() => {
+                    container.classList.remove('shake', 'text-numb-red');
+                    // Automatically return wrong words to the bank to try again
+                    for(let i=1; i<=4; i++) returnTape(i);
+                }, 600);
+            }
+        }
+
+        // The Missing Pieces
+        let currentBlank = 1; const expectedMiss = {1:'do', 2:'me', 3:'you'};
+        function fillMissingWord(btn, word) {
+            if(currentBlank > 3) return;
+            if(word === expectedMiss[currentBlank]) {
+                const b = document.getElementById(`blank-${currentBlank}`);
+                b.innerText = word.toUpperCase();
+                b.classList.replace('text-[#555]', 'text-numb-cyan');
+                b.classList.replace('border-[#555]', 'border-numb-cyan');
+                btn.classList.add('opacity-20', 'pointer-events-none');
+                currentBlank++;
+                if(currentBlank > 3) { document.getElementById('missing-hub').classList.remove('hidden'); shootConfetti(); }
+            } else { btn.classList.add('shake', 'border-numb-red', 'text-numb-red'); setTimeout(()=>btn.classList.remove('shake', 'border-numb-red', 'text-numb-red'),400); }
+        }
+
+        // Rhyme Matcher
+        let selA = null, selB = null, rhymeMatches = 0;
+        function selectRhyme(btn) {
+            if(btn.classList.contains('bg-numb-cyan/20')) return; // matched
+            const side = btn.getAttribute('data-side');
+            if(side === 'a') { if(selA) selA.classList.remove('border-numb-cyan'); selA = btn; } 
+            else { if(selB) selB.classList.remove('border-numb-cyan'); selB = btn; }
+            btn.classList.add('border-numb-cyan');
+
+            if(selA && selB) {
+                if(selA.getAttribute('data-id') === selB.getAttribute('data-id')) {
+                    selA.classList.add('bg-numb-cyan/20', 'text-numb-cyan'); selB.classList.add('bg-numb-cyan/20', 'text-numb-cyan');
+                    selA = selB = null; rhymeMatches++;
+                    if(rhymeMatches === 3) { document.getElementById('rhyme-hub').classList.remove('hidden'); shootConfetti(); }
+                } else {
+                    selA.classList.add('shake', 'border-numb-red'); selB.classList.add('shake', 'border-numb-red');
+                    setTimeout(() => {
+                        selA.classList.remove('shake', 'border-numb-red', 'border-numb-cyan');
+                        selB.classList.remove('shake', 'border-numb-red', 'border-numb-cyan');
+                        selA = selB = null;
+                    }, 400);
+                }
+            }
+        }
+
+        // Song Review
+        function rateSong(btn, stars) {
+            const allStars = document.querySelectorAll('.star-btn');
+            allStars.forEach((star, index) => {
+                if(index < stars) {
+                    star.classList.remove('opacity-50', 'grayscale');
+                    star.classList.add('opacity-100', 'drop-shadow-[0_0_15px_rgba(0,229,255,0.8)]');
+                } else {
+                    star.classList.add('opacity-50', 'grayscale');
+                    star.classList.remove('opacity-100', 'drop-shadow-[0_0_15px_rgba(0,229,255,0.8)]');
+                }
+            });
+            document.getElementById('star-count').innerText = stars;
+            document.getElementById('review-hub').classList.remove('hidden');
+            shootConfetti();
+        }
+
+        // Lyric Insights
+        function openLyricInsight(k) {
+            const data = {
+                'expecting': {t:'Expecting', e:'Believing that someone should achieve something.', q:'Do you feel people expect too much of you?', o:['Yes, often.', 'No, not really.']},
+                'undertow': {t:'Undertow', e:'A hidden current pulling you down.', q:'What pulls teenagers down today?', o:['Social Media.', 'School pressure.']},
+                'ive': {t:'I\'ve', e:'Contraction of "I have". Indicates Present Perfect.', q:'What is something you\'ve learned recently?', o:['I\'ve learned a new song.', 'I\'ve learned to cook.']},
+                'numb': {t:'Numb', e:'Unable to feel any emotion or physical sensation.', q:'Have you ever felt emotionally numb?', o:['Yes, when I was sad.', 'No, never.']},
+                'aware': {t:'Aware', e:'Knowing or realizing something.', q:'Are you aware of your own flaws?', o:['Yes, I am.', 'I try to be.']}
+            }[k];
+            if(!data) return;
+            document.getElementById('insight-title').innerText=data.t; document.getElementById('insight-explanation').innerText=data.e; document.getElementById('insight-question').innerText=data.q;
+            const con = document.getElementById('insight-options'); con.innerHTML='';
+            data.o.forEach(o => { const b=document.createElement('button'); b.className='bg-[#050505] p-3 rounded text-left font-bold text-sm hover:bg-[#111] hover:text-white transition-colors border border-[#1a1a1a] text-gray-300 font-sans'; b.innerText=o; b.onclick=()=>document.getElementById('insight-feedback').classList.remove('hidden'); con.appendChild(b); });
+            document.getElementById('insight-feedback').classList.add('hidden');
+            const overlay = document.getElementById('lyric-insight-overlay');
+            const card = document.getElementById('lyric-insight-card');
+            overlay.classList.remove('opacity-0','pointer-events-none');
+            setTimeout(() => card.classList.replace('scale-95', 'scale-100'), 50);
+        }
+
+        function closeLyricInsight() { 
+            const overlay = document.getElementById('lyric-insight-overlay');
+            const card = document.getElementById('lyric-insight-card');
+            card.classList.replace('scale-100', 'scale-95');
+            setTimeout(() => overlay.classList.add('opacity-0', 'pointer-events-none'), 200);
+        }
+
+        // Praise Overlay
+        function triggerPraise(main, sub) {
+            toggleWhiteboard(false);
+            const overlay = document.getElementById('praise-overlay');
+            const card = document.getElementById('praise-card');
+            document.getElementById('praise-main').innerText = main;
+            document.getElementById('praise-sub').innerText = sub;
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => card.classList.replace('scale-50', 'scale-100'), 50);
+            shootConfetti();
+            setTimeout(() => { card.classList.replace('scale-100', 'scale-50'); overlay.classList.add('opacity-0', 'pointer-events-none'); }, 2500); 
+        }
+
+        function shootConfetti() {
+            const colors = ['#00E5FF', '#ffffff', '#2d2d2d'];
+            for(let i=0; i<60; i++) {
+                const c = document.createElement('div'); c.className='confetti rounded-sm';
+                c.style.left = Math.random()*100+'vw'; c.style.color = colors[Math.floor(Math.random()*colors.length)];
+                c.style.backgroundColor = c.style.color;
+                c.style.animation = `fall ${Math.random()*3+2}s linear forwards`;
+                document.body.appendChild(c); setTimeout(()=>c.remove(), 4000);
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
